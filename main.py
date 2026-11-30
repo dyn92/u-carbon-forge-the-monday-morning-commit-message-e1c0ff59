@@ -5,6 +5,13 @@ Writes a single original, single-sentence git commit message explaining
 why production broke on Monday morning to /output/entry.txt. Pure
 standard library, fully deterministic: the line is fixed, so every run
 produces the exact same entry.
+
+Usage:
+    python3 main.py              # write the entry to /output/entry.txt
+    python3 main.py --self-test  # validate only: print the line length
+                                 # and verdict ("OK, within 1-200 gate"
+                                 # when valid), without writing any file.
+                                 # Exits 0 when valid, non-zero otherwise.
 """
 
 import os
@@ -43,6 +50,13 @@ def validate_line(line: str) -> None:
 
 
 def main() -> None:
+    if "--self-test" in sys.argv[1:]:
+        validate_line(COMMIT_MESSAGE)
+        print(
+            f"self-test: commit message is {len(COMMIT_MESSAGE)} characters "
+            f"— OK, within 1-200 gate"
+        )
+        return
     validate_line(COMMIT_MESSAGE)
     output_dir = os.path.dirname(OUTPUT_PATH)
     if output_dir:
